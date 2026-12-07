@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 400px; margin: 100px auto;">
+    <h2 style="text-align: center;">Вход в систему</h2>
+    {% if error %}
+    <div style="color: red; margin-bottom: 15px;">{{ error }}</div>
+    {% endif %}
+    <form action="/login" method="post">
+        <label style="font-weight: bold;">Логин</label>
+        <input type="text" name="username" required>
+        <label style="font-weight: bold;">Пароль</label>
+        <input type="password" name="password" required>
+        <button type="submit" class="btn" style="width: 100%; margin-top: 15px;">Войти</button>
+    </form>
+</div>
+{% endblock %}

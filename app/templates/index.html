@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Главная - MICED{% endblock %}
+
+{% block content %}
+<div class="grid-2">
+    
+    <!-- Левая колонка: Создание отчета -->
+    <div class="card">
+        <h2>Создать новую экспертизу</h2>
+        <form action="/create_report" method="post">
+            <div class="form-group">
+                <label>Заказчик</label>
+                <input type="text" name="customer" placeholder="ПАО «Альбатрос»" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Адрес заказчика</label>
+                <input type="text" name="customer_address" placeholder="398 040, Г. Липецк, ..." required>
+            </div>
+
+            <div class="form-group">
+                <label>Наименование объекта</label>
+                <input type="text" name="object_name" placeholder="Противопожарный трубопровод ПГ-267" required>
+            </div>
+
+            <div class="form-group">
+                <label>Местонахождение объекта</label>
+                <input type="text" name="object_address" placeholder="Проспект Металлургов" required>
+            </div>
+
+            <div class="form-group">
+                <label>Цех (если есть)</label>
+                <input type="text" name="workshop" placeholder="ЦВС (оставьте пустым, если нет)">
+            </div>
+
+            <div class="form-group">
+                <label>Номер договора</label>
+                <input type="text" name="contract_number" placeholder="ДГ-1010-ХХХХ-ХХ-25">
+            </div>
+
+            <div class="form-group">
+                <label>Дата договора</label>
+                <input type="text" name="contract_date" placeholder="10.01.2025">
+            </div>
+
+            <!-- Скрытые поля (оставляем для совместимости) -->
+            <input type="hidden" name="object_type" value="Трубопровод">
+            <input type="hidden" name="norm_doc_id" value="1">
+
+            <button type="submit" class="btn" style="width: 100%; margin-top: 1rem;">Создать отчёт</button>
+        </form>
+    </div>
+
+    <!-- Правая колонка: Реестр (список) -->
+    <div class="card">
+        <h2>Реестр экспертиз</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Объект</th>
+                        <th>Дата</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ report.report_number }}</td>
+                        <td>{{ report.object.name }}</td>
+                        <td>{{ report.created_at.strftime('%d.%m.%Y') if report.created_at else '—' }}</td>
+                        <td>
+                            <a href="/report/{{ report.id }}" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Открыть</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; color: var(--secondary); padding: 2rem;">Отчётов пока нет. Создайте первый!</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

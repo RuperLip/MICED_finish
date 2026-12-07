@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+miced.db
+.env
+.vscode/
+.idea/
+app/static/uploads/

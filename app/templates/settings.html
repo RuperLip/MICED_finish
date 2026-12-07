@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Настройки компании{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Настройки компании</h2>
+    <form action="/update_company" method="post">
+        
+        <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Общие сведения</h3>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>ФИО Генерального директора</label>
+                <input type="text" name="main_expert" value="{{ settings.main_expert if settings else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label>Описание видов деятельности (Раздел 1.2)</label>
+                <textarea name="description" rows="2">{{ settings.description if settings else '' }}</textarea>
+            </div>
+        </div>
+
+        <h3 style="font-size: 1.1rem; margin: 2rem 0 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Лицензия (Таблица 2)</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+                <label>Номер лицензии</label>
+                <input type="text" name="license_number" value="{{ settings.license_number if settings else '' }}" placeholder="ДЭ-00-014441">
+            </div>
+            <div class="form-group">
+                <label>Орган, выдавший</label>
+                <input type="text" name="license_org" value="{{ settings.license_org if settings else '' }}" placeholder="Ростехнадзор">
+            </div>
+            <div class="form-group">
+                <label>Срок действия</label>
+                <input type="text" name="license_date" value="{{ settings.license_date if settings else '' }}" placeholder="бессрочно">
+            </div>
+        </div>
+
+        <h3 style="font-size: 1.1rem; margin: 2rem 0 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Лаборатория НК (Таблица 3)</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+                <label>Номер свидетельства</label>
+                <input type="text" name="lab_cert_number" value="{{ settings.lab_cert_number if settings else '' }}" placeholder="№ЛНК-068А 0440">
+            </div>
+            <div class="form-group">
+                <label>Орган, выдавший</label>
+                <input type="text" name="lab_cert_org" value="{{ settings.lab_cert_org if settings else '' }}" placeholder="ООО «Регион Спектрсерт»">
+            </div>
+            <div class="form-group">
+                <label>Срок действия</label>
+                <input type="text" name="lab_cert_date" value="{{ settings.lab_cert_date if settings else '' }}" placeholder="06.03.2027">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-green" style="margin-top: 2rem; width: 100%;">Сохранить настройки</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MICED{% endblock %}</title>
+    
+    <!-- Подключаем современный шрифт Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1e3a8a;      /* Глубокий синий */
+            --primary-hover: #1e40af;
+            --secondary: #64748b;    /* Серый для текста */
+            --bg: #f8fafc;           /* Светло-серый фон */
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #0f172a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg); 
+            color: var(--text-main); 
+            line-height: 1.5; 
+        }
+
+        /* Шапка */
+        .header { 
+            background: var(--primary); 
+            color: white; 
+            padding: 0 2rem; 
+            height: 64px;
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .header .logo { font-size: 1.25rem; font-weight: 700; letter-spacing: 0.5px; }
+        .header nav { display: flex; gap: 1.5rem; }
+        .header a { 
+            color: rgba(255,255,255,0.8); 
+            text-decoration: none; 
+            font-weight: 500; 
+            font-size: 0.95rem;
+            transition: color 0.2s;
+        }
+        .header a:hover, .header a.active { color: white; }
+        
+        /* Контейнер */
+        .container { max-width: 1100px; margin: 2rem auto; padding: 0 1.5rem; }
+
+        /* Карточки */
+        .card { 
+            background: var(--card-bg); 
+            padding: 2rem; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03); 
+            margin-bottom: 1.5rem; 
+            border: 1px solid var(--border);
+        }
+        .card h2 { font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--text-main); }
+
+        /* Кнопки */
+        .btn { 
+            background: var(--primary); 
+            color: white; 
+            padding: 0.6rem 1.2rem; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            text-decoration: none; 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem; 
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-green { background: var(--success); }
+        .btn-green:hover { background: #059669; }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #dc2626; }
+
+        /* Формы */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--secondary); margin-bottom: 0.4rem; }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 0.75rem; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-family: inherit; 
+            font-size: 0.95rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input:focus, select:focus, textarea:focus { 
+            outline: none; 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.1); 
+        }
+
+        /* Таблицы (адаптивные) */
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { 
+            background: #f1f5f9; 
+            color: var(--secondary); 
+            font-weight: 600; 
+            text-align: left; 
+            padding: 0.75rem 1rem; 
+            border-bottom: 2px solid var(--border);
+        }
+        td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        tr:hover td { background: #f8fafc; }
+
+        /* Сетка для главной страницы */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        
+        /* Мобильная адаптация */
+        @media (max-width: 768px) {
+            .header { padding: 0 1rem; height: auto; flex-direction: column; padding-bottom: 1rem; gap: 1rem; }
+            .header nav { width: 100%; justify-content: space-between; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .container { margin: 1rem auto; }
+            .card { padding: 1.25rem; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <header class="header">
+        <div class="logo">ООО «МИЦЭД»</div>
+        <nav>
+            <a href="/" class="{% if request.url.path == '/' %}active{% endif %}">Реестр отчётов</a>
+            <a href="/experts" class="{% if request.url.path == '/experts' %}active{% endif %}">Эксперты</a>
+            <a href="/settings" class="{% if request.url.path == '/settings' %}active{% endif %}">Настройки</a>
+        </nav>
+        <div>
+            {% if request.url.path != '/login' %}
+                <a href="/logout" style="color: #ffb86c; font-weight: 600; text-decoration: none;">Выйти</a>
+            {% endif %}
+        </div>
+    </header>
+    
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

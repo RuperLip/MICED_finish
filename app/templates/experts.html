@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Справочник экспертов{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Справочник экспертов и специалистов</h2>
+    
+    <!-- Форма добавления -->
+    <form action="/add_expert" method="post" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; align-items: end;">
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Тип специалиста</label>
+            <select name="expert_type" required>
+                <option value="EPB">Эксперт ПБ</option>
+                <option value="NK">Специалист НК</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>ФИО</label>
+            <input type="text" name="full_name" placeholder="Иванов И.И." required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Должность</label>
+            <input type="text" name="role" placeholder="Эксперт" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Удостоверение</label>
+            <input type="text" name="certificate" placeholder="№123" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Область</label>
+            <input type="text" name="area" placeholder="Э13 ТУ" required>
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
+            <label>Срок действия</label>
+            <input type="text" name="valid_until" placeholder="01.01.2027" required>
+        </div>
+        <button type="submit" class="btn" style="height: 42px;">Добавить</button>
+    </form>
+
+    <!-- Таблица -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Тип</th>
+                    <th>ФИО</th>
+                    <th>Должность</th>
+                    <th>Удостоверение</th>
+                    <th>Область</th>
+                    <th>Срок действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in experts %}
+                <tr>
+                    <td><span style="background: #e0e7ff; color: #3730a3; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600;">{{ 'ЭПБ' if e.expert_type == 'EPB' else 'НК' }}</span></td>
+                    <td style="font-weight: 500;">{{ e.full_name }}</td>
+                    <td>{{ e.role }}</td>
+                    <td>{{ e.certificate }}</td>
+                    <td>{{ e.area or '—' }}</td>
+                    <td>{{ e.certificate_until or '—' }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" style="text-align: center; color: var(--secondary); padding: 2rem;">Специалисты не добавлены.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

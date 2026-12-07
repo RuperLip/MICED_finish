@@ -1,0 +1,430 @@
+{% extends "base.html" %}
+{% block title %}Отчёт {{ report.report_number }}{% endblock %}
+
+{% block head %}
+<style>
+    /* Стили для современных вкладок */
+    .tabs { 
+        display: flex; 
+        border-bottom: 2px solid var(--border); 
+        margin-bottom: 2rem; 
+        overflow-x: auto;
+        gap: 0.5rem;
+    }
+    .tab-btn { 
+        padding: 0.75rem 1.5rem; 
+        cursor: pointer; 
+        border: none; 
+        background: none; 
+        font-size: 0.95rem; 
+        font-weight: 500; 
+        color: var(--secondary); 
+        white-space: nowrap;
+        border-bottom: 2px solid transparent;
+        transition: all 0.2s;
+    }
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active { 
+        color: var(--primary); 
+        border-bottom-color: var(--primary); 
+        font-weight: 600;
+    }
+    .tab-content { display: none; animation: fadeIn 0.3s; }
+    .tab-content.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Шапка отчёта -->
+<div class="card" style="background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%); color: white; border: none;">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="margin: 0; color: white; font-size: 1.75rem;">Экспертиза: {{ report.report_number }}</h1>
+            <p style="color: rgba(255,255,255,0.8); margin-top: 0.5rem; font-size: 0.95rem;">
+                Объект: <b>{{ report.object.name }}</b><br>
+                Заказчик: {{ report.object.customer }}
+            </p>
+        </div>
+        <div style="text-align: right; display: flex; flex-direction: column; gap: 0.5rem;">
+            <a href="/" style="color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.9rem;">← Назад в реестр</a>
+            <a href="/download_report/{{ report.id }}" class="btn" style="background: white; color: var(--primary); font-weight: 600;">
+                📄 Скачать Word
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- ВКЛАДКИ -->
+<div class="tabs">
+    <button class="tab-btn active" onclick="openTab(event, 'tab-vik')">1. ВИК и Замечания</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-elements')">2. Элементы</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-experts')">3. Эксперты</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-graphics')">4. Графика</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-conclusions')">5. Выводы</button>
+    <button class="tab-btn" onclick="openTab(event, 'tab-params')">6. Параметры</button>
+</div>
+
+<!-- Вкладка 1: ВИК -->
+<div id="tab-vik" class="tab-content active">
+    <div class="card">
+        <h2>Добавить замечание (ВИК)</h2>
+        <form action="/add_measurement/{{ report.id }}" method="post" enctype="multipart/form-data">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="font-weight: bold; font-size: 14px;">Тип контроля</label>
+                    <select name="control_type">
+                        <option value="ВИК">Визуальный (ВИК)</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight: bold; font-size: 14px;">Узел / Элемент</label>
+                    <input type="text" name="node_name" placeholder="Например: Сварной шов №1" required>
+                </div>
+            </div>
+            <label style="font-weight: bold; font-size: 14px; margin-top: 10px; display: block;">Описание дефекта/замечания</label>
+            <textarea name="defect_description" rows="3" required></textarea>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                <div>
+                    <label style="font-weight: bold; font-size: 14px;">Фото</label>
+                    <input type="file" name="photo" accept="image/*">
+                </div>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 15px;">Сохранить замечание</button>
+        </form>
+    </div>
+
+    <!-- Форма добавления УЗТ -->
+    <div class="card" style="margin-top: 20px; border-left: 4px solid #2196F3;">
+        <h2>Добавить замер УЗТ (Толщинометрия)</h2>
+        <form action="/add_uzt/{{ report.id }}" method="post">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="font-weight: bold; font-size: 14px;">№ сечения</label>
+                    <input type="text" name="node_name" placeholder="1" required>
+                </div>
+                <div>
+                    <label style="font-weight: bold; font-size: 14px;">Марка стали</label>
+                    <input type="text" name="steel" placeholder="Ст 20" required>
+                </div>
+                <div>
+                    <label style="font-weight: bold; font-size: 14px;">Диаметр и толщина</label>
+                    <input type="text" name="diameter" placeholder="325 x 10" required>
+                </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin-top: 10px;">
+                <div><label style="font-weight: bold; font-size: 14px;">Точка 1</label><input type="text" name="t1" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Точка 2</label><input type="text" name="t2" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Точка 3</label><input type="text" name="t3" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Точка 4</label><input type="text" name="t4" required></div>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 15px; background: #2196F3;">Сохранить замер УЗТ</button>
+        </form>
+    </div>
+
+    <!-- Форма добавления Твердометрии -->
+    <div class="card" style="margin-top: 20px; border-left: 4px solid #4CAF50;">
+        <h2>Добавить замер Твердометрии</h2>
+        <form action="/add_tv/{{ report.id }}" method="post">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div><label style="font-weight: bold; font-size: 14px;">№ зоны контроля</label><input type="text" name="zone" placeholder="1" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Марка стали</label><input type="text" name="steel" placeholder="Ст 20" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Фактическое значение (HB)</label><input type="text" name="actual_val" placeholder="161" required></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
+                <div><label style="font-weight: bold; font-size: 14px;">Минимум (HB)</label><input type="text" name="min_val" placeholder="110" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Максимум (HB)</label><input type="text" name="max_val" placeholder="180" required></div>
+            </div>
+            <button type="submit" class="btn" style="margin-top: 15px; background: #4CAF50;">Сохранить замер ТВ</button>
+        </form>
+    </div>
+
+    <!-- Таблица УЗТ с удалением -->
+    <div class="card" style="margin-top: 20px;">
+        <h2>Сохраненные замеры УЗТ</h2>
+        <table>
+            <thead><tr><th>№</th><th>Сталь</th><th>Диаметр</th><th>Действия</th></tr></thead>
+            <tbody>
+                {% for m in measurements if m.control_type == 'УЗТ' and '|' in m.defect_description %}
+                <tr>
+                    <td>{{ m.node_name }}</td>
+                    <td>{{ m.defect_description.split('|')[0] }}</td>
+                    <td>{{ m.defect_description.split('|')[1] }}</td>
+                    <td>
+                        <form action="/delete_measurement/{{ report.id }}/{{ m.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Удалить этот замер?');">
+                            <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align: center;">Замеры УЗТ отсутствуют.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Таблица ТВ с удалением -->
+    <div class="card" style="margin-top: 20px;">
+        <h2>Сохраненные замеры Твердометрии</h2>
+        <table>
+            <thead><tr><th>Зона</th><th>Сталь</th><th>Факт (HB)</th><th>Действия</th></tr></thead>
+            <tbody>
+                {% for m in measurements if m.control_type == 'ТВ' and '|' in m.defect_description %}
+                <tr>
+                    <td>{{ m.node_name }}</td>
+                    <td>{{ m.defect_description.split('|')[0] }}</td>
+                    <td>{{ m.defect_description.split('|')[3] }}</td>
+                    <td>
+                        <form action="/delete_measurement/{{ report.id }}/{{ m.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Удалить этот замер?');">
+                            <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="4" style="text-align: center;">Замеры ТВ отсутствуют.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Таблица ВИК с удалением -->
+    <div class="card" style="margin-top: 20px;">
+        <h2>Результаты ВИК</h2>
+        <table>
+            <thead><tr><th>Тип</th><th>Узел</th><th>Описание</th><th>Фото</th><th>Действия</th></tr></thead>
+            <tbody>
+                {% for m in measurements if m.control_type == 'ВИК' %}
+                <tr>
+                    <td><b>{{ m.control_type }}</b></td>
+                    <td>{{ m.node_name }}</td>
+                    <td>{{ m.defect_description }}</td>
+                    <td>{% if m.photo_path %}<img src="{{ m.photo_path }}" style="height: 50px; border-radius: 4px;">{% else %} — {% endif %}</td>
+                    <td>
+                        <form action="/delete_measurement/{{ report.id }}/{{ m.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Удалить этот замер?');">
+                            <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" style="text-align: center;">Замечаний ВИК нет.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Вкладка 2: Элементы -->
+<div id="tab-elements" class="tab-content">
+    <div class="card">
+        <h2>Основные элементы объекта (для Таблицы 8)</h2>
+        <form action="/add_element/{{ report.id }}" method="post" style="display: flex; gap: 10px;">
+            <input type="text" name="title" placeholder="Название (например, Трубопровод Ду300)" required style="flex: 2;">
+            <input type="text" name="characteristic" placeholder="Характеристика (300 п.м.)" required style="flex: 1;">
+            <button type="submit" class="btn">Добавить</button>
+        </form>
+        <table style="margin-top: 20px;">
+            <tr><th>№</th><th>Наименование</th><th>Характеристика</th></tr>
+            {% for el in report.elements %}
+            <tr><td>{{ loop.index }}</td><td>{{ el.title }}</td><td>{{ el.characteristic }}</td></tr>
+            {% else %}
+            <tr><td colspan="3" style="text-align: center;">Элементы не добавлены.</td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- Вкладка 3: Эксперты -->
+<div id="tab-experts" class="tab-content">
+    <div class="card">
+        <h2>Назначить экспертов на отчёт</h2>
+        <form action="/save_report_experts/{{ report.id }}" method="post">
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold;">Главный эксперт (ЭПБ)</label>
+                <select name="expert_1_id">
+                    <option value="">— Не выбран —</option>
+                    {% for e in experts %}
+                    <option value="{{ e.id }}" {% if report.expert_1_id == e.id %}selected{% endif %}>{{ e.full_name }} ({{ e.certificate }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold;">Специалист НК (ВИК)</label>
+                <select name="expert_2_id">
+                    <option value="">— Не выбран —</option>
+                    {% for e in experts %}
+                    <option value="{{ e.id }}" {% if report.expert_2_id == e.id %}selected{% endif %}>{{ e.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="font-weight: bold;">Специалист НК (УЗТ)</label>
+                <select name="expert_3_id">
+                    <option value="">— Не выбран —</option>
+                    {% for e in experts %}
+                    <option value="{{ e.id }}" {% if report.expert_3_id == e.id %}selected{% endif %}>{{ e.full_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-green">Сохранить выбранных экспертов</button>
+        </form>
+    </div>
+</div>
+
+<!-- Вкладка 4: Графическая часть -->
+<div id="tab-graphics" class="tab-content">
+    <div class="card">
+        <h2>Загрузка схемы (Графическая часть)</h2>
+        <form action="/add_schematic/{{ report.id }}" method="post" enctype="multipart/form-data">
+            <label style="font-weight: bold; font-size: 14px;">Название схемы</label>
+            <input type="text" name="title" placeholder="Например: Схема георадиолокационного обследования" required>
+            <label style="font-weight: bold; font-size: 14px; margin-top: 10px; display: block;">Файл схемы (JPG, PNG)</label>
+            <input type="file" name="photo" accept="image/*" required>
+            <button type="submit" class="btn" style="margin-top: 15px;">Загрузить схему</button>
+        </form>
+        <h3 style="margin-top: 20px;">Загруженные схемы:</h3>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            {% for s in report.schematics %}
+            <div style="border: 1px solid #ddd; padding: 10px; text-align: center;">
+                <img src="{{ s.photo_path }}" style="max-height: 150px; display: block; margin-bottom: 5px;">
+                <span>{{ s.title }}</span>
+            </div>
+            {% else %}
+            <p>Схемы не загружены.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Вкладка 5: Выводы -->
+<div id="tab-conclusions" class="tab-content">
+    <div class="card">
+        <h2>Общий текст заключения (Выводы)</h2>
+        <p style="color: #666; font-size: 14px;">Этот текст попадет в Раздел 6 «Выводы по результатам обследования».</p>
+        <form action="/save_conclusion/{{ report.id }}" method="post">
+            <textarea name="conclusion" rows="4" placeholder="Введите общий вывод по экспертизе..." required>{{ report.conclusion_text or '' }}</textarea>
+            
+            <h3 style="margin-top: 20px;">Вывод по Твердометрии (Раздел 7.3)</h3>
+            <p style="color: #666; font-size: 14px;">Этот текст попадет в конец протокола Твердометрии.</p>
+            <textarea name="tv_conclusion" rows="3" placeholder="Введите вывод по твердометрии..." required>{{ report.tv_conclusion_text or '' }}</textarea>
+            
+            <button type="submit" class="btn btn-green" style="margin-top: 15px;">Сохранить выводы</button>
+        </form>
+    </div>
+</div>
+
+<!-- Вкладка 6: Параметры -->
+<div id="tab-params" class="tab-content">
+    <div class="card">
+        <h2>Рабочие параметры объекта (Таблица 7)</h2>
+        <form action="/save_params/{{ report.id }}" method="post">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="font-weight: bold;">Рабочая среда</label>
+                    <input type="text" name="working_environment" value="{{ report.working_environment or '' }}" placeholder="техническая вода">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Рабочее давление</label>
+                    <input type="text" name="pressure" value="{{ report.pressure or '' }}" placeholder="0,5 - 0,6 МПа">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Температура (от)</label>
+                    <input type="text" name="temp_low" value="{{ report.temp_low or '' }}" placeholder="+10">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Температура (до)</label>
+                    <input type="text" name="temp_high" value="{{ report.temp_high or '' }}" placeholder="+25">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Назначение</label>
+                    <input type="text" name="object_purpose" value="{{ report.object_purpose or '' }}" placeholder="транспортировка воды">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Режим работы</label>
+                    <input type="text" name="operation_mode" value="{{ report.operation_mode or '' }}" placeholder="постоянный">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-green" style="margin-top: 15px;">Сохранить параметры</button>
+        </form>
+    </div>
+</div>
+
+<script>
+// --- 1. Переключение вкладок ---
+function openTab(evt, tabName) {
+    var i, tabcontent, tablinks;
+    tabcontent = document.getElementsByClassName("tab-content");
+    for (i = 0; i < tabcontent.length; i++) {
+        tabcontent[i].classList.remove("active");
+    }
+    tablinks = document.getElementsByClassName("tab-btn");
+    for (i = 0; i < tablinks.length; i++) {
+        tablinks[i].classList.remove("active");
+    }
+    document.getElementById(tabName).classList.add("active");
+    if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add("active");
+    }
+    // Запоминаем открытую вкладку, чтобы после перезагрузки вернуться на неё
+    if (tabName) {
+        localStorage.setItem('lastActiveTab', tabName);
+    }
+}
+
+// --- 2. Восстановление вкладки при загрузке ---
+document.addEventListener("DOMContentLoaded", function() {
+    const savedTab = localStorage.getItem('lastActiveTab');
+    if (savedTab && document.getElementById(savedTab)) {
+        // Находим кнопку этой вкладки и "нажимаем" её
+        const tabButtons = document.getElementsByClassName("tab-btn");
+        for (let btn of tabButtons) {
+            if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(savedTab)) {
+                openTab({ currentTarget: btn }, savedTab);
+                break;
+            }
+        }
+    }
+    
+    // Восстанавливаем позицию скролла после перезагрузки (если она была)
+    const savedScroll = sessionStorage.getItem('scrollPosition');
+    if (savedScroll) {
+        window.scrollTo(0, parseInt(savedScroll));
+        sessionStorage.removeItem('scrollPosition');
+    }
+});
+
+// --- 3. Перехват отправки форм (без прыжка наверх) ---
+document.addEventListener("DOMContentLoaded", function() {
+    // Берем только формы с атрибутом action, начинающимся с /add_ или /save_
+    const forms = document.querySelectorAll("form[action^='/add_'], form[action^='/save_']");
+    
+    forms.forEach(form => {
+        form.addEventListener("submit", async function(e) {
+            e.preventDefault(); // Отменяем стандартную перезагрузку
+            
+            // Запоминаем, где мы были, чтобы потом вернуться
+            sessionStorage.setItem('scrollPosition', window.scrollY);
+            
+            const formData = new FormData(form);
+            const actionUrl = form.getAttribute("action");
+            
+            try {
+                const response = await fetch(actionUrl, {
+                    method: "POST",
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    // Просто перезагружаем страницу. Браузер восстановит скролл и вкладку.
+                    window.location.reload();
+                } else {
+                    alert("Ошибка при сохранении");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Ошибка сети");
+            }
+        });
+    });
+});
+</script>
+{% endblock %}
