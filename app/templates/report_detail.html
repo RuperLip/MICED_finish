@@ -3,7 +3,6 @@
 
 {% block head %}
 <style>
-    /* Стили для современных вкладок */
     .tabs { 
         display: flex; 
         border-bottom: 2px solid var(--border); 
@@ -51,6 +50,7 @@
             <a href="/download_report/{{ report.id }}" class="btn" style="background: white; color: var(--primary); font-weight: 600;">
                 📄 Скачать Word
             </a>
+            <a href="/logout" style="color: rgba(255,255,255,0.8); text-decoration: none; font-size: 0.9rem;">Выйти</a>
         </div>
     </div>
 </div>
@@ -187,7 +187,7 @@
         </table>
     </div>
 
-    <!-- Таблица ВИК с удалением -->
+    <!-- Таблица ВИК с удалением и редактированием -->
     <div class="card" style="margin-top: 20px;">
         <h2>Результаты ВИК</h2>
         <table>
@@ -199,7 +199,8 @@
                     <td>{{ m.node_name }}</td>
                     <td>{{ m.defect_description }}</td>
                     <td>{% if m.photo_path %}<img src="{{ m.photo_path }}" style="height: 50px; border-radius: 4px;">{% else %} — {% endif %}</td>
-                    <td>
+                    <td style="white-space: nowrap;">
+                        <button type="button" onclick="editMeasurement('{{ m.id }}', {{ m.node_name|tojson }}, {{ m.defect_description|tojson }})" style="background:none; border:none; color:#1e3a8a; cursor:pointer; font-weight:bold; padding:0; margin-right:8px;">Редактировать</button>
                         <form action="/delete_measurement/{{ report.id }}/{{ m.id }}" method="POST" style="display:inline;" onsubmit="return confirm('Удалить этот замер?');">
                             <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
                         </form>
@@ -210,6 +211,29 @@
                 {% endfor %}
             </tbody>
         </table>
+    </div>
+
+    <!-- Номера актов НК (перенесено сюда) -->
+    <div class="card" style="margin-top: 20px;">
+        <h2>Номера актов НК</h2>
+        <p style="color: #666; font-size: 14px;">Эти номера попадут в протоколы разделов 7.1, 7.2, 7.3.</p>
+        <form action="/save_control_numbers/{{ report.id }}" method="post">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                <div>
+                    <label style="font-weight: bold;">Акт ВИК (7.1)</label>
+                    <input type="text" name="control_number_vik" value="{{ report.control_number_vik or '' }}" placeholder="1">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Акт УЗТ (7.2)</label>
+                    <input type="text" name="control_number_uzt" value="{{ report.control_number_uzt or '' }}" placeholder="2">
+                </div>
+                <div>
+                    <label style="font-weight: bold;">Акт ТВ (7.3)</label>
+                    <input type="text" name="control_number_tv" value="{{ report.control_number_tv or '' }}" placeholder="3">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-green" style="margin-top: 15px;">Сохранить номера актов</button>
+        </form>
     </div>
 </div>
 
@@ -223,11 +247,20 @@
             <button type="submit" class="btn">Добавить</button>
         </form>
         <table style="margin-top: 20px;">
-            <tr><th>№</th><th>Наименование</th><th>Характеристика</th></tr>
+            <tr><th>№</th><th>Наименование</th><th>Характеристика</th><th>Действия</th></tr>
             {% for el in report.elements %}
-            <tr><td>{{ loop.index }}</td><td>{{ el.title }}</td><td>{{ el.characteristic }}</td></tr>
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ el.title }}</td>
+                <td>{{ el.characteristic }}</td>
+                <td>
+                    <form action="/delete_element/{{ report.id }}/{{ el.id }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить элемент?');">
+                        <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
+                    </form>
+                </td>
+            </tr>
             {% else %}
-            <tr><td colspan="3" style="text-align: center;">Элементы не добавлены.</td></tr>
+            <tr><td colspan="4" style="text-align: center;">Элементы не добавлены.</td></tr>
             {% endfor %}
         </table>
     </div>
@@ -287,6 +320,9 @@
             <div style="border: 1px solid #ddd; padding: 10px; text-align: center;">
                 <img src="{{ s.photo_path }}" style="max-height: 150px; display: block; margin-bottom: 5px;">
                 <span>{{ s.title }}</span>
+                <form action="/delete_schematic/{{ report.id }}/{{ s.id }}" method="post" style="margin-top: 5px;" onsubmit="return confirm('Удалить схему?');">
+                    <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
+                </form>
             </div>
             {% else %}
             <p>Схемы не загружены.</p>
@@ -312,7 +348,7 @@
     </div>
 </div>
 
-<!-- Вкладка 6: Параметры -->
+<!-- Вкладка 6: Параметры (без номеров актов) -->
 <div id="tab-params" class="tab-content">
     <div class="card">
         <h2>Рабочие параметры объекта (Таблица 7)</h2>
@@ -364,7 +400,6 @@ function openTab(evt, tabName) {
     if (evt && evt.currentTarget) {
         evt.currentTarget.classList.add("active");
     }
-    // Запоминаем открытую вкладку, чтобы после перезагрузки вернуться на неё
     if (tabName) {
         localStorage.setItem('lastActiveTab', tabName);
     }
@@ -374,7 +409,6 @@ function openTab(evt, tabName) {
 document.addEventListener("DOMContentLoaded", function() {
     const savedTab = localStorage.getItem('lastActiveTab');
     if (savedTab && document.getElementById(savedTab)) {
-        // Находим кнопку этой вкладки и "нажимаем" её
         const tabButtons = document.getElementsByClassName("tab-btn");
         for (let btn of tabButtons) {
             if (btn.getAttribute('onclick') && btn.getAttribute('onclick').includes(savedTab)) {
@@ -384,7 +418,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
     
-    // Восстанавливаем позицию скролла после перезагрузки (если она была)
     const savedScroll = sessionStorage.getItem('scrollPosition');
     if (savedScroll) {
         window.scrollTo(0, parseInt(savedScroll));
@@ -392,29 +425,22 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 });
 
-// --- 3. Перехват отправки форм (без прыжка наверх) ---
+// --- 3. Перехват отправки форм ---
 document.addEventListener("DOMContentLoaded", function() {
-    // Берем только формы с атрибутом action, начинающимся с /add_ или /save_
     const forms = document.querySelectorAll("form[action^='/add_'], form[action^='/save_']");
     
     forms.forEach(form => {
         form.addEventListener("submit", async function(e) {
-            e.preventDefault(); // Отменяем стандартную перезагрузку
-            
-            // Запоминаем, где мы были, чтобы потом вернуться
+            e.preventDefault();
             sessionStorage.setItem('scrollPosition', window.scrollY);
-            
             const formData = new FormData(form);
             const actionUrl = form.getAttribute("action");
-            
             try {
                 const response = await fetch(actionUrl, {
                     method: "POST",
                     body: formData
                 });
-                
                 if (response.ok) {
-                    // Просто перезагружаем страницу. Браузер восстановит скролл и вкладку.
                     window.location.reload();
                 } else {
                     alert("Ошибка при сохранении");
@@ -426,5 +452,19 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 });
+
+// --- 4. Редактирование замечания ВИК ---
+function editMeasurement(id, nodeName, defect) {
+    const newNode = prompt("Узел / элемент:", nodeName || "");
+    if (newNode === null) return;
+    const newDefect = prompt("Описание дефекта:", defect || "");
+    if (newDefect === null) return;
+    const fd = new FormData();
+    fd.append("node_name", newNode);
+    fd.append("defect_description", newDefect);
+    fetch(`/update_measurement/{{ report.id }}/${id}`, { method: "POST", body: fd })
+        .then(r => { if (r.ok) location.reload(); else alert("Ошибка сохранения"); })
+        .catch(() => alert("Ошибка сети"));
+}
 </script>
 {% endblock %}

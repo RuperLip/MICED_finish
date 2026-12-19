@@ -14,3 +14,4 @@ class Expert(Base):
     
     # Тип специалиста: "EPB" (Эксперт ПБ) или "NK" (Специалист НК)
     expert_type = Column(String, default="EPB")              # Область аттестации (ДОБАВИТЬ)
+    issued_by = Column(String, nullable=True)  # Кем выдано удостоверение

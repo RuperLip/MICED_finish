@@ -7,15 +7,9 @@
     <form action="/update_company" method="post">
         
         <h3 style="font-size: 1.1rem; margin-bottom: 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Общие сведения</h3>
-        <div class="grid-2">
-            <div class="form-group">
-                <label>ФИО Генерального директора</label>
-                <input type="text" name="main_expert" value="{{ settings.main_expert if settings else '' }}" required>
-            </div>
-            <div class="form-group">
-                <label>Описание видов деятельности (Раздел 1.2)</label>
-                <textarea name="description" rows="2">{{ settings.description if settings else '' }}</textarea>
-            </div>
+        <div class="form-group">
+            <label>ФИО Генерального директора</label>
+            <input type="text" name="main_expert" value="{{ settings.main_expert if settings else '' }}" required>
         </div>
 
         <h3 style="font-size: 1.1rem; margin: 2rem 0 1rem; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem;">Лицензия (Таблица 2)</h3>

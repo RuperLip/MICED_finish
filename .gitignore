@@ -7,3 +7,4 @@ miced.db
 .vscode/
 .idea/
 app/static/uploads/
+.pytest_cache/

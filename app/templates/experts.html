@@ -31,6 +31,10 @@
             <input type="text" name="area" placeholder="Э13 ТУ" required>
         </div>
         <div class="form-group" style="margin-bottom: 0;">
+            <label>Кем выдано</label>
+            <input type="text" name="issued_by" placeholder="Ростехнадзор">
+        </div>
+        <div class="form-group" style="margin-bottom: 0;">
             <label>Срок действия</label>
             <input type="text" name="valid_until" placeholder="01.01.2027" required>
         </div>
@@ -47,7 +51,9 @@
                     <th>Должность</th>
                     <th>Удостоверение</th>
                     <th>Область</th>
+                    <th>Кем выдано</th>
                     <th>Срок действия</th>
+                    <th>Действия</th>
                 </tr>
             </thead>
             <tbody>
@@ -58,10 +64,16 @@
                     <td>{{ e.role }}</td>
                     <td>{{ e.certificate }}</td>
                     <td>{{ e.area or '—' }}</td>
+                    <td>{{ e.issued_by or '—' }}</td>
                     <td>{{ e.certificate_until or '—' }}</td>
+                    <td>
+                        <form action="/delete_expert/{{ e.id }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить специалиста {{ e.full_name }}?');">
+                            <button type="submit" style="background:none; border:none; color:#d32f2f; cursor:pointer; font-weight:bold; padding:0;">Удалить</button>
+                        </form>
+                    </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="6" style="text-align: center; color: var(--secondary); padding: 2rem;">Специалисты не добавлены.</td></tr>
+                <tr><td colspan="8" style="text-align: center; color: var(--secondary); padding: 2rem;">Специалисты не добавлены.</td></tr>
                 {% endfor %}
             </tbody>
         </table>

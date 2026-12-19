@@ -31,6 +31,10 @@ class Report(Base):
     temp_high = Column(String, nullable=True)
     object_purpose = Column(String, nullable=True)
     operation_mode = Column(String, nullable=True)
+        # Номера актов для протоколов НК
+    control_number_vik = Column(String, nullable=True)  # 7.1 ВИК
+    control_number_uzt = Column(String, nullable=True)  # 7.2 УЗТ
+    control_number_tv = Column(String, nullable=True)   # 7.3 ТВ
     
     # Связи
     object = relationship("Object")

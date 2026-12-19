@@ -1,3 +1,4 @@
+import os
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -13,7 +14,10 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI(title=APP_NAME)
 
 # Добавляем middleware для сессий (строго после app = FastAPI)
-app.add_middleware(SessionMiddleware, secret_key="super-secret-key-miced")
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=os.getenv("MICED_SECRET_KEY", "dev-key-change-me-in-production")
+)
 
 # Подключаем статику
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

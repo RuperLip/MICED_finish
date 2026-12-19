@@ -16,6 +16,7 @@ import shutil
 from datetime import datetime
 import os
 import uuid
+from PIL import Image
 
 router = APIRouter()
 
@@ -45,7 +46,11 @@ async def upload_doc(
         
     if existing_doc:
         existing_doc.file_path = str(file_location)
-        existing_doc.version = str(float(existing_doc.version) + 0.1)
+        try:
+            ver = int(float(existing_doc.version)) + 1
+        except ValueError:
+            ver = 2
+        existing_doc.version = str(ver)
         db.commit()
     else:
         new_doc = NormativeDocument(title=title, file_path=str(file_location))
@@ -83,8 +88,20 @@ async def create_report(
     db.refresh(new_object)
 
     year = datetime.now().year
-    count = db.query(Report).filter(Report.report_number.like(f"ТО-{year}-%")).count()
-    report_number = f"ТО-{year}-{(count + 1):04d}"
+    last = (
+        db.query(Report)
+        .filter(Report.report_number.like(f"ТО-{year}-%"))
+        .order_by(Report.report_number.desc())
+        .first()
+    )
+    if last:
+        try:
+            last_num = int(last.report_number.split("-")[-1])
+        except ValueError:
+            last_num = 0
+    else:
+        last_num = 0
+    report_number = f"ТО-{year}-{(last_num + 1):04d}"
 
     new_report = Report(
         report_number=report_number,
@@ -113,12 +130,7 @@ async def add_measurement(
         
     photo_path = None
     if photo and photo.filename:
-        # Безопасное имя файла
-        ext = os.path.splitext(photo.filename)[1]
-        filename = f"{uuid.uuid4().hex}{ext}"
-        photo_location = UPLOAD_DIR / "photos" / filename
-        with open(photo_location, "wb") as buffer:
-            shutil.copyfileobj(photo.file, buffer)
+        filename = save_image_as_png(photo, UPLOAD_DIR / "photos")
         photo_path = f"/static/uploads/photos/{filename}"
 
     new_measurement = Measurement(
@@ -161,6 +173,7 @@ async def add_expert(
     certificate: str = Form(...),
     area: str = Form(...),
     valid_until: str = Form(...),
+    issued_by: str = Form(""),
     db: Session = Depends(get_db)
 ):
     if not check_auth(request):
@@ -168,7 +181,9 @@ async def add_expert(
         
     new_expert = Expert(
         expert_type=expert_type,
-        full_name=full_name, role=role, certificate=certificate, area=area, certificate_until=valid_until
+        full_name=full_name, role=role, certificate=certificate, area=area,
+        certificate_until=valid_until,
+        issued_by=issued_by
     )
     db.add(new_expert)
     db.commit()
@@ -256,13 +271,7 @@ async def add_schematic(
         
     photo_path = None
     if photo and photo.filename:
-        os.makedirs(UPLOAD_DIR / "schemas", exist_ok=True)
-        # Безопасное имя файла
-        ext = os.path.splitext(photo.filename)[1]
-        filename = f"{uuid.uuid4().hex}{ext}"
-        photo_location = UPLOAD_DIR / "schemas" / filename
-        with open(photo_location, "wb") as buffer:
-            shutil.copyfileobj(photo.file, buffer)
+        filename = save_image_as_png(photo, UPLOAD_DIR / "schemas")
         photo_path = f"/static/uploads/schemas/{filename}"
 
     new_schematic = Schematic(
@@ -376,9 +385,106 @@ async def save_params(
     operation_mode: str = Form(""),
     db: Session = Depends(get_db)
 ):
+    print("=== SAVE_PARAMS ===")
+    print("report_id:", report_id)
+    print("working_environment:", repr(working_environment))
+    print("pressure:", repr(pressure))
+    print("temp_low:", repr(temp_low))
+    print("temp_high:", repr(temp_high))
+    print("object_purpose:", repr(object_purpose))
+    print("operation_mode:", repr(operation_mode))
+
     if not check_auth(request):
         return RedirectResponse(url="/login", status_code=303)
         
+    report = db.query(Report).filter(Report.id == report_id).first()
+    print("REPORT FOUND:", report)
+    if report:
+        report.working_environment = working_environment
+        report.pressure = pressure
+        report.temp_low = temp_low
+        report.temp_high = temp_high
+        report.object_purpose = object_purpose
+        report.operation_mode = operation_mode
+        db.commit()
+        print("COMMITTED OK")
+    else:
+        print("REPORT NOT FOUND!")
+    return {"status": "ok"}
+
+
+@router.post("/save_control_numbers/{report_id}")
+async def save_control_numbers(
+    request: Request,
+    report_id: str,
+    control_number_vik: str = Form(""),
+    control_number_uzt: str = Form(""),
+    control_number_tv: str = Form(""),
+    db: Session = Depends(get_db)
+):
+    if not check_auth(request):
+        return RedirectResponse(url="/login", status_code=303)
+    report = db.query(Report).filter(Report.id == report_id).first()
+    if report:
+        report.control_number_vik = control_number_vik
+        report.control_number_uzt = control_number_uzt
+        report.control_number_tv = control_number_tv
+        db.commit()
+    return {"status": "ok"}
+
+@router.post("/delete_report/{report_id}")
+async def delete_report(request: Request, report_id: str, db: Session = Depends(get_db)):
+    if not check_auth(request):
+        return RedirectResponse(url="/login", status_code=303)
+    report = db.query(Report).filter(Report.id == report_id).first()
+    if report:
+        obj = report.object
+        obj_id = obj.id if obj else None
+        db.delete(report)
+        db.commit()
+        # Удаляем объект, только если на него больше нет отчётов
+        if obj_id:
+            remaining = db.query(Report).filter(Report.object_id == obj_id).count()
+            if remaining == 0:
+                obj = db.query(Object).filter(Object.id == obj_id).first()
+                if obj:
+                    db.delete(obj)
+                    db.commit()
+    return RedirectResponse(url="/", status_code=303)
+
+
+@router.post("/delete_expert/{expert_id}")
+async def delete_expert(request: Request, expert_id: str, db: Session = Depends(get_db)):
+    if not check_auth(request):
+        return RedirectResponse(url="/login", status_code=303)
+    expert = db.query(Expert).filter(Expert.id == expert_id).first()
+    if expert:
+        db.delete(expert)
+        db.commit()
+    return RedirectResponse(url="/experts", status_code=303)
+
+
+@router.post("/delete_element/{report_id}/{element_id}")
+async def delete_element(request: Request, report_id: str, element_id: str, db: Session = Depends(get_db)):
+    if not check_auth(request):
+        return RedirectResponse(url="/login", status_code=303)
+    el = db.query(ObjectElement).filter(ObjectElement.id == element_id).first()
+    if el:
+        db.delete(el)
+        db.commit()
+    return RedirectResponse(url=f"/report/{report_id}", status_code=303)
+
+
+@router.post("/delete_schematic/{report_id}/{schematic_id}")
+async def delete_schematic(request: Request, report_id: str, schematic_id: str, db: Session = Depends(get_db)):
+    if not check_auth(request):
+        return RedirectResponse(url="/login", status_code=303)
+    s = db.query(Schematic).filter(Schematic.id == schematic_id).first()
+    if s:
+        db.delete(s)
+        db.commit()
+    return RedirectResponse(url=f"/report/{report_id}", status_code=303)
+
     report = db.query(Report).filter(Report.id == report_id).first()
     if report:
         report.working_environment = working_environment
@@ -389,3 +495,42 @@ async def save_params(
         report.operation_mode = operation_mode
         db.commit()
     return {"status": "ok"}
+
+@router.post("/update_measurement/{report_id}/{measurement_id}")
+async def update_measurement(
+    request: Request,
+    report_id: str,
+    measurement_id: str,
+    node_name: str = Form(...),
+    defect_description: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    if not check_auth(request):
+        return RedirectResponse(url="/login", status_code=303)
+    m = db.query(Measurement).filter(Measurement.id == measurement_id).first()
+    if m:
+        m.node_name = node_name
+        m.defect_description = defect_description
+        db.commit()
+    return {"status": "ok"}
+
+def save_image_as_png(upload_file, dest_dir) -> str:
+    """Сохраняет загруженную картинку как настоящий PNG. Возвращает имя файла."""
+    os.makedirs(dest_dir, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}.png"
+    file_location = dest_dir / filename
+    try:
+        upload_file.file.seek(0)
+        img = Image.open(upload_file.file)
+        if img.mode in ("RGBA", "P"):
+            img = img.convert("RGBA")
+        else:
+            img = img.convert("RGB")
+        img.save(file_location, format="PNG")
+    except Exception as e:
+        print("IMAGE CONVERT ERROR:", e)
+        # fallback: сохраняем как есть
+        upload_file.file.seek(0)
+        with open(file_location, "wb") as buffer:
+            shutil.copyfileobj(upload_file.file, buffer)
+    return filename

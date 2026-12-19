@@ -70,8 +70,11 @@
                         <td style="font-weight: 600;">{{ report.report_number }}</td>
                         <td>{{ report.object.name }}</td>
                         <td>{{ report.created_at.strftime('%d.%m.%Y') if report.created_at else '—' }}</td>
-                        <td>
+                        <td style="display: flex; gap: 0.4rem;">
                             <a href="/report/{{ report.id }}" class="btn" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Открыть</a>
+                            <form action="/delete_report/{{ report.id }}" method="post" style="display:inline;" onsubmit="return confirm('Удалить отчёт {{ report.report_number }}?');">
+                                <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">Удалить</button>
+                            </form>
                         </td>
                     </tr>
                     {% else %}
