@@ -16,15 +16,15 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
             <div class="form-group">
                 <label>Номер лицензии</label>
-                <input type="text" name="license_number" value="{{ settings.license_number if settings else '' }}" placeholder="ДЭ-00-014441">
+                <input type="text" name="license_number" value="{{ settings.license_number if settings else '' }}" placeholder="...">
             </div>
             <div class="form-group">
                 <label>Орган, выдавший</label>
-                <input type="text" name="license_org" value="{{ settings.license_org if settings else '' }}" placeholder="Ростехнадзор">
+                <input type="text" name="license_org" value="{{ settings.license_org if settings else '' }}" placeholder="...">
             </div>
             <div class="form-group">
                 <label>Срок действия</label>
-                <input type="text" name="license_date" value="{{ settings.license_date if settings else '' }}" placeholder="бессрочно">
+                <input type="text" name="license_date" value="{{ settings.license_date if settings else '' }}" placeholder="...">
             </div>
         </div>
 
@@ -32,15 +32,15 @@
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
             <div class="form-group">
                 <label>Номер свидетельства</label>
-                <input type="text" name="lab_cert_number" value="{{ settings.lab_cert_number if settings else '' }}" placeholder="№ЛНК-068А 0440">
+                <input type="text" name="lab_cert_number" value="{{ settings.lab_cert_number if settings else '' }}" placeholder="...">
             </div>
             <div class="form-group">
                 <label>Орган, выдавший</label>
-                <input type="text" name="lab_cert_org" value="{{ settings.lab_cert_org if settings else '' }}" placeholder="ООО «Регион Спектрсерт»">
+                <input type="text" name="lab_cert_org" value="{{ settings.lab_cert_org if settings else '' }}" placeholder="...">
             </div>
             <div class="form-group">
                 <label>Срок действия</label>
-                <input type="text" name="lab_cert_date" value="{{ settings.lab_cert_date if settings else '' }}" placeholder="06.03.2027">
+                <input type="text" name="lab_cert_date" value="{{ settings.lab_cert_date if settings else '' }}" placeholder="...">
             </div>
         </div>
 

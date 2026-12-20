@@ -79,7 +79,7 @@
                 </div>
                 <div>
                     <label style="font-weight: bold; font-size: 14px;">Узел / Элемент</label>
-                    <input type="text" name="node_name" placeholder="Например: Сварной шов №1" required>
+                    <input type="text" name="node_name" placeholder="..." required>
                 </div>
             </div>
             <label style="font-weight: bold; font-size: 14px; margin-top: 10px; display: block;">Описание дефекта/замечания</label>
@@ -101,15 +101,15 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
                 <div>
                     <label style="font-weight: bold; font-size: 14px;">№ сечения</label>
-                    <input type="text" name="node_name" placeholder="1" required>
+                    <input type="text" name="node_name" placeholder="..." required>
                 </div>
                 <div>
                     <label style="font-weight: bold; font-size: 14px;">Марка стали</label>
-                    <input type="text" name="steel" placeholder="Ст 20" required>
+                    <input type="text" name="steel" placeholder="..." required>
                 </div>
                 <div>
                     <label style="font-weight: bold; font-size: 14px;">Диаметр и толщина</label>
-                    <input type="text" name="diameter" placeholder="325 x 10" required>
+                    <input type="text" name="diameter" placeholder="..." required>
                 </div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 15px; margin-top: 10px;">
@@ -127,13 +127,13 @@
         <h2>Добавить замер Твердометрии</h2>
         <form action="/add_tv/{{ report.id }}" method="post">
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
-                <div><label style="font-weight: bold; font-size: 14px;">№ зоны контроля</label><input type="text" name="zone" placeholder="1" required></div>
-                <div><label style="font-weight: bold; font-size: 14px;">Марка стали</label><input type="text" name="steel" placeholder="Ст 20" required></div>
-                <div><label style="font-weight: bold; font-size: 14px;">Фактическое значение (HB)</label><input type="text" name="actual_val" placeholder="161" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">№ зоны контроля</label><input type="text" name="zone" placeholder="..." required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Марка стали</label><input type="text" name="steel" placeholder="..." required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Фактическое значение (HB)</label><input type="text" name="actual_val" placeholder="..." required></div>
             </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 10px;">
-                <div><label style="font-weight: bold; font-size: 14px;">Минимум (HB)</label><input type="text" name="min_val" placeholder="110" required></div>
-                <div><label style="font-weight: bold; font-size: 14px;">Максимум (HB)</label><input type="text" name="max_val" placeholder="180" required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Минимум (HB)</label><input type="text" name="min_val" placeholder="..." required></div>
+                <div><label style="font-weight: bold; font-size: 14px;">Максимум (HB)</label><input type="text" name="max_val" placeholder="..." required></div>
             </div>
             <button type="submit" class="btn" style="margin-top: 15px; background: #4CAF50;">Сохранить замер ТВ</button>
         </form>
@@ -213,7 +213,7 @@
         </table>
     </div>
 
-    <!-- Номера актов НК (перенесено сюда) -->
+    <!-- Номера актов НК -->
     <div class="card" style="margin-top: 20px;">
         <h2>Номера актов НК</h2>
         <p style="color: #666; font-size: 14px;">Эти номера попадут в протоколы разделов 7.1, 7.2, 7.3.</p>
@@ -221,15 +221,15 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
                 <div>
                     <label style="font-weight: bold;">Акт ВИК (7.1)</label>
-                    <input type="text" name="control_number_vik" value="{{ report.control_number_vik or '' }}" placeholder="1">
+                    <input type="text" name="control_number_vik" value="{{ report.control_number_vik or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Акт УЗТ (7.2)</label>
-                    <input type="text" name="control_number_uzt" value="{{ report.control_number_uzt or '' }}" placeholder="2">
+                    <input type="text" name="control_number_uzt" value="{{ report.control_number_uzt or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Акт ТВ (7.3)</label>
-                    <input type="text" name="control_number_tv" value="{{ report.control_number_tv or '' }}" placeholder="3">
+                    <input type="text" name="control_number_tv" value="{{ report.control_number_tv or '' }}" placeholder="...">
                 </div>
             </div>
             <button type="submit" class="btn btn-green" style="margin-top: 15px;">Сохранить номера актов</button>
@@ -242,8 +242,8 @@
     <div class="card">
         <h2>Основные элементы объекта (для Таблицы 8)</h2>
         <form action="/add_element/{{ report.id }}" method="post" style="display: flex; gap: 10px;">
-            <input type="text" name="title" placeholder="Название (например, Трубопровод Ду300)" required style="flex: 2;">
-            <input type="text" name="characteristic" placeholder="Характеристика (300 п.м.)" required style="flex: 1;">
+            <input type="text" name="title" placeholder="..." required style="flex: 2;">
+            <input type="text" name="characteristic" placeholder="..." required style="flex: 1;">
             <button type="submit" class="btn">Добавить</button>
         </form>
         <table style="margin-top: 20px;">
@@ -309,7 +309,7 @@
         <h2>Загрузка схемы (Графическая часть)</h2>
         <form action="/add_schematic/{{ report.id }}" method="post" enctype="multipart/form-data">
             <label style="font-weight: bold; font-size: 14px;">Название схемы</label>
-            <input type="text" name="title" placeholder="Например: Схема георадиолокационного обследования" required>
+            <input type="text" name="title" placeholder="..." required>
             <label style="font-weight: bold; font-size: 14px; margin-top: 10px; display: block;">Файл схемы (JPG, PNG)</label>
             <input type="file" name="photo" accept="image/*" required>
             <button type="submit" class="btn" style="margin-top: 15px;">Загрузить схему</button>
@@ -337,18 +337,18 @@
         <h2>Общий текст заключения (Выводы)</h2>
         <p style="color: #666; font-size: 14px;">Этот текст попадет в Раздел 6 «Выводы по результатам обследования».</p>
         <form action="/save_conclusion/{{ report.id }}" method="post">
-            <textarea name="conclusion" rows="4" placeholder="Введите общий вывод по экспертизе..." required>{{ report.conclusion_text or '' }}</textarea>
+            <textarea name="conclusion" rows="4" placeholder="..." required>{{ report.conclusion_text or '' }}</textarea>
             
             <h3 style="margin-top: 20px;">Вывод по Твердометрии (Раздел 7.3)</h3>
             <p style="color: #666; font-size: 14px;">Этот текст попадет в конец протокола Твердометрии.</p>
-            <textarea name="tv_conclusion" rows="3" placeholder="Введите вывод по твердометрии..." required>{{ report.tv_conclusion_text or '' }}</textarea>
+            <textarea name="tv_conclusion" rows="3" placeholder="..." required>{{ report.tv_conclusion_text or '' }}</textarea>
             
             <button type="submit" class="btn btn-green" style="margin-top: 15px;">Сохранить выводы</button>
         </form>
     </div>
 </div>
 
-<!-- Вкладка 6: Параметры (без номеров актов) -->
+<!-- Вкладка 6: Параметры -->
 <div id="tab-params" class="tab-content">
     <div class="card">
         <h2>Рабочие параметры объекта (Таблица 7)</h2>
@@ -356,27 +356,27 @@
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
                 <div>
                     <label style="font-weight: bold;">Рабочая среда</label>
-                    <input type="text" name="working_environment" value="{{ report.working_environment or '' }}" placeholder="техническая вода">
+                    <input type="text" name="working_environment" value="{{ report.working_environment or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Рабочее давление</label>
-                    <input type="text" name="pressure" value="{{ report.pressure or '' }}" placeholder="0,5 - 0,6 МПа">
+                    <input type="text" name="pressure" value="{{ report.pressure or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Температура (от)</label>
-                    <input type="text" name="temp_low" value="{{ report.temp_low or '' }}" placeholder="+10">
+                    <input type="text" name="temp_low" value="{{ report.temp_low or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Температура (до)</label>
-                    <input type="text" name="temp_high" value="{{ report.temp_high or '' }}" placeholder="+25">
+                    <input type="text" name="temp_high" value="{{ report.temp_high or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Назначение</label>
-                    <input type="text" name="object_purpose" value="{{ report.object_purpose or '' }}" placeholder="транспортировка воды">
+                    <input type="text" name="object_purpose" value="{{ report.object_purpose or '' }}" placeholder="...">
                 </div>
                 <div>
                     <label style="font-weight: bold;">Режим работы</label>
-                    <input type="text" name="operation_mode" value="{{ report.operation_mode or '' }}" placeholder="постоянный">
+                    <input type="text" name="operation_mode" value="{{ report.operation_mode or '' }}" placeholder="...">
                 </div>
             </div>
             <button type="submit" class="btn btn-green" style="margin-top: 15px;">Сохранить параметры</button>
