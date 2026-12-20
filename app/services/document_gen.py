@@ -68,7 +68,7 @@ def generate_expertise_word(report, measurements, db) -> str:
         "year": created.strftime("%Y"),
         "city_year": "г. Липецк",
         "min_thickness": min_thickness_str or "",
-        "pressure_name": " МПа",
+        "pressure_name": "",
         "control_data": created.strftime("%d.%m.%Y"),
         "control_number": "1",
         "main_document_data": "от 16.01.2024 № 8",
