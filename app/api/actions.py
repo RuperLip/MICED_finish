@@ -17,6 +17,7 @@ from datetime import datetime
 import os
 import uuid
 from PIL import Image
+from urllib.parse import quote
 
 router = APIRouter()
 
@@ -158,9 +159,12 @@ async def download_report(request: Request, report_id: str, db: Session = Depend
     measurements = db.query(Measurement).filter(Measurement.report_id == report_id).all()
     file_path = generate_expertise_word(report, measurements, db)
     
+    # Только латиница — FileResponse не умеет кириллицу в имени файла
+    filename_ascii = f"Report_{report.report_number}.docx"
+    
     return FileResponse(
-        path=file_path, 
-        filename=f"Экспертиза_{report.report_number}.docx",
+        path=file_path,
+        filename=filename_ascii,
         media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
     )
 
